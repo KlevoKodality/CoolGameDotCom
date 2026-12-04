@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
+#include <Components/BoxComponent.h>
 
 AHeroCharacter::AHeroCharacter()
 {
@@ -31,6 +32,10 @@ AHeroCharacter::AHeroCharacter()
 	TopDownCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("TopDownCamera"));
 	TopDownCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	TopDownCamera->bUsePawnControlRotation = false;
+
+	// Создаём хитбокс атаки
+	Attackhitbox = CreateDefaultSubobject<UBoxComponent>(TEXT("AttackHitbox"));
+
 
 	// Начальные параметры рывка
 	DashDistance = 2500.0f;
@@ -127,4 +132,9 @@ void AHeroCharacter::ResetDash()
 {
 	bCanDash = true;
 	GEngine->AddOnScreenDebugMessage(-1, 0.8f, FColor::Green, TEXT("Дэш готов!"));
+}
+
+void AHeroCharacter::PrimaryAttack()
+{
+	
 }

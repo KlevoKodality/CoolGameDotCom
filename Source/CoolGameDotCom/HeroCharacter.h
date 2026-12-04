@@ -3,9 +3,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "HeroCharacter.generated.h"
+#include <Components/BoxComponent.h>
 
 class USpringArmComponent;
 class UCameraComponent;
+class UBoxComponent;
 
 UCLASS()
 class COOLGAMEDOTCOM_API AHeroCharacter : public ACharacter
@@ -25,6 +27,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<UCameraComponent> TopDownCamera;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Primary Attack")
+	TObjectPtr<UBoxComponent> PrimaryAttackHitbox;
+
 	// Параметры механики рывка (Dash)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Dash")
 	float DashDistance; // Сила импульса рывка
@@ -40,6 +45,13 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat|Dash")
 	bool bIsInvulnerable;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Primary Attack")
+	float Damage = 10;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Primary Attack")
+	float Cooldown = 0.5;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Primary Attack")
+	float AttackDistance = 10;
 
 	FTimerHandle CooldownTimerHandle;
 	FTimerHandle InvulnerabilityTimerHandle;
@@ -64,4 +76,7 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Combat|Dash")
 	bool IsInvulnerable() const { return bIsInvulnerable; }
+
+	UFUNCTION(BlueprintPure, Category = "Combat|Primary Attack")
+	void PrimaryAttack();
 };
