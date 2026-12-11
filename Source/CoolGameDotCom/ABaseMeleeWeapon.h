@@ -19,6 +19,9 @@ public:
 	// Sets default values for this actor's properties
 	AABaseMeleeWeapon();
 
+	UFUNCTION(BlueprintCallable, Category = "Weapon Combat")
+	void ReceiveDamageBuff(float BonusDamage, float Duration);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -47,6 +50,11 @@ protected:
 	UFUNCTION()
 	void OnHitboxBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	float BaseWeaponDamage;
+
+	FTimerHandle BuffResetTimerHandle;
+
+	void ResetBuff();
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

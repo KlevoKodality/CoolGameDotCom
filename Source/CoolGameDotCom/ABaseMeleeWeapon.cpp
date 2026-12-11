@@ -34,11 +34,24 @@ AABaseMeleeWeapon::AABaseMeleeWeapon()
 	KnockbackForce = 1000.0f;
 }
 
+void AABaseMeleeWeapon::ReceiveDamageBuff(float BonusDamage, float Duration)
+{
+	WeaponDamage = BaseWeaponDamage * BonusDamage;
+	GetWorldTimerManager().SetTimer(BuffResetTimerHandle, this, &AABaseMeleeWeapon::ResetBuff, Duration, false);
+
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Green,
+			FString::Printf(TEXT("Buff active. Damage: %.0f"), WeaponDamage));
+	}
+}
+
 // Called when the game starts or when spawned
 void AABaseMeleeWeapon::BeginPlay()
 {
 	Super::BeginPlay();
 	HitBoxCollision->OnComponentBeginOverlap.AddDynamic(this, &AABaseMeleeWeapon::OnHitboxBeginOverlap);
+	BaseWeaponDamage = WeaponDamage;
 }
 
 void AABaseMeleeWeapon::OnHitboxBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -47,7 +60,7 @@ void AABaseMeleeWeapon::OnHitboxBeginOverlap(UPrimitiveComponent* OverlappedComp
 	if (OtherActor == GetOwner() || OtherActor == GetInstigator()) return;
 	if (HitActorsThisSwing.Contains(OtherActor)) return;
 	HitActorsThisSwing.Add(OtherActor);
-	UGameplayStatics::ApplyDamage(OtherActor, WeaponDamage * WeaponBuff, GetInstigatorController(), this, UDamageType::StaticClass());
+	UGameplayStatics::ApplyDamage(OtherActor, WeaponDamage, GetInstigatorController(), this, UDamageType::StaticClass());
 
 	ACharacter* TargetCharacter = Cast<ACharacter>(OtherActor);
 	if (TargetCharacter) {
@@ -57,8 +70,13 @@ void AABaseMeleeWeapon::OnHitboxBeginOverlap(UPrimitiveComponent* OverlappedComp
 		TargetCharacter->LaunchCharacter(LaunchDirection * KnockbackForce, true, true);
 	}
 	GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red,
-		FString::Printf(TEXT("Udar mechom po: %s na %.0f HP"), *OtherActor->GetName(), WeaponDamage * WeaponBuff));
+		FString::Printf(TEXT("Udar mechom po: %s na %.0f HP"), *OtherActor->GetName(), WeaponDamage));
 
+}
+
+void AABaseMeleeWeapon::ResetBuff()
+{
+	WeaponDamage = BaseWeaponDamage;
 }
 
 // Called every frame
