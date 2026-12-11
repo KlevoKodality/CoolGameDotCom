@@ -1,9 +1,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
-#include "HeroCharacter.generated.h"
 #include <Components/BoxComponent.h>
+#include "HeroCharacter.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
@@ -52,6 +53,8 @@ protected:
 	float Cooldown = 0.5;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Primary Attack")
 	float AttackDistance = 10;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Primary Attack")
+	float bCanAttack = true;
 
 	FTimerHandle CooldownTimerHandle;
 	FTimerHandle InvulnerabilityTimerHandle;
@@ -77,6 +80,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Combat|Dash")
 	bool IsInvulnerable() const { return bIsInvulnerable; }
 
-	UFUNCTION(BlueprintPure, Category = "Combat|Primary Attack")
+	UFUNCTION(BlueprintCallable, Category = "Combat|Primary Attack")
 	void PrimaryAttack();
+
+	UFUNCTION(BlueprintCallable, Category = "Combat|Primary Attack")
+	void TakeDamage();
 };

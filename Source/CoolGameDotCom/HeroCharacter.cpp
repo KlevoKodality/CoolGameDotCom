@@ -4,6 +4,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include <Components/BoxComponent.h>
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+#include "GameFramework/Actor.h"
 
 AHeroCharacter::AHeroCharacter()
 {
@@ -34,8 +37,10 @@ AHeroCharacter::AHeroCharacter()
 	TopDownCamera->bUsePawnControlRotation = false;
 
 	// Создаём хитбокс атаки
-	Attackhitbox = CreateDefaultSubobject<UBoxComponent>(TEXT("AttackHitbox"));
-
+	PrimaryAttackHitbox = CreateDefaultSubobject<UBoxComponent>(TEXT("AttackHitbox"));
+	PrimaryAttackHitbox->SetupAttachment(RootComponent);
+	PrimaryAttackHitbox->SetRelativeScale3D(FVector(2.0f, 2.0f, 2.0f));
+	PrimaryAttackHitbox->SetRelativeLocation(FVector(100.0f, 0.0f, 0.0f));
 
 	// Начальные параметры рывка
 	DashDistance = 2500.0f;
@@ -43,6 +48,9 @@ AHeroCharacter::AHeroCharacter()
 	InvulnerabilityDuration = 0.25f;
 	bCanDash = true;
 	bIsInvulnerable = false;
+
+	// Не начальные параметры рывка.
+	bCanAttack = true;
 }
 
 void AHeroCharacter::BeginPlay()
@@ -65,6 +73,17 @@ void AHeroCharacter::Tick(float DeltaTime)
 
 	// Каждый кадр поворачиваем корпус персонажа лицом к курсору
 	RotateTowardsCursor();
+
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (PC)
+	{
+		// Проверка в момент нажатия (1 раз)
+		if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton))
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 0.8f, FColor::Green, TEXT("TEST!"));
+			PrimaryAttack();
+		}
+	}
 }
 
 void AHeroCharacter::RotateTowardsCursor()
@@ -136,5 +155,25 @@ void AHeroCharacter::ResetDash()
 
 void AHeroCharacter::PrimaryAttack()
 {
-	
+	if (bCanAttack)
+	{
+		AHeroCharacter Target;
+		TArray<AActor*> OverlappingActors;
+
+		PrimaryAttackHitbox->GetOverlappingActors(OverlappingActors, AHeroCharacter::StaticClass());
+		bCanAttack = true;
+		for (AActor* Actor : OverlappingActors)
+		{
+			
+			if (Actor && Actor != this)
+			{
+				TakeDamage();
+			}
+		}
+	}
+}
+
+void AHeroCharacter::TakeDamage()
+{
+	GEngine->AddOnScreenDebugMessage(-1, 0.8f, FColor::Green, TEXT("INDUS!"));
 }
