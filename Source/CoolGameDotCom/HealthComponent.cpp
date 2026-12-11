@@ -2,9 +2,8 @@
 
 UHealthComponent::UHealthComponent()
 {
-	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bCanEverTick = false;
 	
-	MaxHealth = 100.0f;
 }
 
 void UHealthComponent::BeginPlay()
@@ -12,7 +11,7 @@ void UHealthComponent::BeginPlay()
 	Super::BeginPlay();
 	AreYouDead = false;
 	CurrentHealth = MaxHealth;
-	GetOwner()->OnTakeAnyDamage.AddDynamic(this, &UHealthComponent::TakeDamage);
+	GetOwner()->OnTakeAnyDamage.AddDynamic(this, &UHealthComponent::AnyDamage);
 }
 
 void UHealthComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -20,18 +19,10 @@ void UHealthComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
-void UHealthComponent::TakeDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser) {
+void UHealthComponent::AnyDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser) {
 	CurrentHealth = CurrentHealth - DamageTaken;
+	OnDamage.Broadcast(CurrentHealth, DamageTaken, AreYouDead);
 	OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
-
-	if (CurrentHealth < 0.0f) {
-		CurrentHealth = 0.0f;
-
-	}
-	if (CurrentHealth > 100.0f) {
-		CurrentHealth = 100.0f;
-	}
-
 
 	if (CurrentHealth == 0.0f and AreYouDead==false) {
 		AreYouDead = true;
