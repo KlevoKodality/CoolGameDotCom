@@ -53,6 +53,7 @@ void AWeapon2::OnHitboxBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor*
 {
 	if (!OtherActor || OtherActor == this) return;
 	if (OtherActor == GetOwner() || OtherActor == GetInstigator()) return;
+	if (GetOwner() && OtherActor->GetOwner() == GetOwner()) return;
 	if (HitActorsThisSwing2.Contains(OtherActor)) return;
 	HitActorsThisSwing2.Add(OtherActor);
 	UGameplayStatics::ApplyDamage(OtherActor, WeaponDamage2, GetInstigatorController(), this, UDamageType::StaticClass());

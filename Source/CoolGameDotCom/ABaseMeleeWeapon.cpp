@@ -31,11 +31,23 @@ AABaseMeleeWeapon::AABaseMeleeWeapon()
 
 	WeaponBuff = 1.0f;
 	WeaponDamage = 25.0f;
+	BaseWeaponDamage = WeaponDamage;
 	KnockbackForce = 1000.0f;
 }
 
 void AABaseMeleeWeapon::ReceiveDamageBuff(float BonusDamage, float Duration)
 {
+
+	if (GetWorldTimerManager().IsTimerActive(BuffResetTimerHandle))
+	{
+		return;
+	}
+
+	if (!GetWorldTimerManager().IsTimerActive(BuffResetTimerHandle))
+	{
+		BaseWeaponDamage = WeaponDamage;
+	}
+
 	WeaponDamage = BaseWeaponDamage * BonusDamage;
 	GetWorldTimerManager().SetTimer(BuffResetTimerHandle, this, &AABaseMeleeWeapon::ResetBuff, Duration, false);
 
@@ -44,6 +56,8 @@ void AABaseMeleeWeapon::ReceiveDamageBuff(float BonusDamage, float Duration)
 		GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Green,
 			FString::Printf(TEXT("Buff active. Damage: %.0f"), WeaponDamage));
 	}
+	
+	
 }
 
 // Called when the game starts or when spawned
@@ -51,13 +65,14 @@ void AABaseMeleeWeapon::BeginPlay()
 {
 	Super::BeginPlay();
 	HitBoxCollision->OnComponentBeginOverlap.AddDynamic(this, &AABaseMeleeWeapon::OnHitboxBeginOverlap);
-	BaseWeaponDamage = WeaponDamage;
+	
 }
 
 void AABaseMeleeWeapon::OnHitboxBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!OtherActor || OtherActor == this) return;
 	if (OtherActor == GetOwner() || OtherActor == GetInstigator()) return;
+	if (GetOwner() && OtherActor->GetOwner() == GetOwner()) return;
 	if (HitActorsThisSwing.Contains(OtherActor)) return;
 	HitActorsThisSwing.Add(OtherActor);
 	UGameplayStatics::ApplyDamage(OtherActor, WeaponDamage, GetInstigatorController(), this, UDamageType::StaticClass());
