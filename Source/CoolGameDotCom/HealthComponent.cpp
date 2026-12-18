@@ -3,15 +3,28 @@
 UHealthComponent::UHealthComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
+	AreYouDead = false;
+	MaxHealth = 100.0f;
+	CurrentHealth = MaxHealth;
 	
 }
 
 void UHealthComponent::BeginPlay()
 {
 	Super::BeginPlay();
+
+	AActor* Owner = GetOwner();
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("C++ Функция сработала!"));
+	}
+	if (Owner)
+	{
+		Owner->OnTakeAnyDamage.AddDynamic(this, &UHealthComponent::AnyDamage);
+	}
 	AreYouDead = false;
 	CurrentHealth = MaxHealth;
-	GetOwner()->OnTakeAnyDamage.AddDynamic(this, &UHealthComponent::AnyDamage);
+	OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
 }
 
 void UHealthComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -20,8 +33,11 @@ void UHealthComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 }
 
 void UHealthComponent::AnyDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser) {
-	CurrentHealth = CurrentHealth - DamageTaken;
-	OnDamage.Broadcast(CurrentHealth, DamageTaken, AreYouDead);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("C++ Функция сработала!"));
+	}
+	CurrentHealth = CurrentHealth - Damage;
 	OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
 
 	if (CurrentHealth == 0.0f and AreYouDead==false) {
