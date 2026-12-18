@@ -167,13 +167,13 @@ void AHeroCharacter::PrimaryAttack()
 			
 			if (Actor && Actor != this)
 			{
-				TakeDamage();
+				TakeDamage(Actor);
 			}
 		}
 	}
 }
 
-void AHeroCharacter::TakeDamage()
+void AHeroCharacter::TakeDamage(AActor* Actor)
 {
 	GEngine->AddOnScreenDebugMessage(-1, 0.8f, FColor::Green, TEXT("INDUS!"));
 }

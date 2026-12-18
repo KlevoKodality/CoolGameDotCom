@@ -84,5 +84,5 @@ public:
 	void PrimaryAttack();
 
 	UFUNCTION(BlueprintCallable, Category = "Combat|Primary Attack")
-	void TakeDamage();
+	void TakeDamage(AActor* Actor);
 };
